@@ -36,7 +36,6 @@ def solve() -> None:
             order.sort(key=ws.__getitem__)
 
             parent = list(range(n))
-            size = [1] * n
             rem = n - 1
             total = 0
 
@@ -50,19 +49,21 @@ def solve() -> None:
                 if pu == pv:
                     continue
                 while pu != u:
-                    u = parent[u] = parent[pu]
+                    gp = parent[pu]
+                    parent[u] = gp
+                    u = gp
                     pu = parent[u]
                 while pv != v:
-                    v = parent[v] = parent[pv]
+                    gp = parent[pv]
+                    parent[v] = gp
+                    v = gp
                     pv = parent[v]
                 if u == v:
                     continue
-                if size[u] < size[v]:
-                    parent[u] = v
-                    size[v] += size[u]
-                else:
+                if u < v:
                     parent[v] = u
-                    size[u] += size[v]
+                else:
+                    parent[u] = v
                 total += ws[i]
                 rem -= 1
                 if rem == 0:
