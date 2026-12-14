@@ -1,7 +1,9 @@
+import gc
 import os
 
 
 def solve() -> None:
+    gc.disable()
     in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
@@ -32,42 +34,75 @@ def solve() -> None:
             vs = nums[1::3]
             ws = nums[2::3]
 
-            order = list(range(m))
-            order.sort(key=ws.__getitem__)
-
+            max_w = max(ws)
             parent = list(range(n))
             rem = n - 1
             total = 0
 
-            for i in order:
-                u = us[i]
-                v = vs[i]
-                if u == v:
-                    continue
-                pu = parent[u]
-                pv = parent[v]
-                if pu == pv:
-                    continue
-                while pu != u:
-                    gp = parent[pu]
-                    parent[u] = gp
-                    u = gp
+            if max_w <= 16:
+                buckets = [[] for _ in range(max_w + 1)]
+                for i, w in enumerate(ws):
+                    buckets[w].append(i)
+                for w, bucket in enumerate(buckets):
+                    for i in bucket:
+                        u = us[i]
+                        v = vs[i]
+                        pu = parent[u]
+                        pv = parent[v]
+                        if pu == pv:
+                            continue
+                        while pu != u:
+                            gp = parent[pu]
+                            parent[u] = gp
+                            u = gp
+                            pu = parent[u]
+                        while pv != v:
+                            gp = parent[pv]
+                            parent[v] = gp
+                            v = gp
+                            pv = parent[v]
+                        if u == v:
+                            continue
+                        if u < v:
+                            parent[v] = u
+                        else:
+                            parent[u] = v
+                        total += w
+                        rem -= 1
+                        if rem == 0:
+                            break
+                    if rem == 0:
+                        break
+            else:
+                order = list(range(m))
+                order.sort(key=ws.__getitem__)
+                for i in order:
+                    u = us[i]
+                    v = vs[i]
                     pu = parent[u]
-                while pv != v:
-                    gp = parent[pv]
-                    parent[v] = gp
-                    v = gp
                     pv = parent[v]
-                if u == v:
-                    continue
-                if u < v:
-                    parent[v] = u
-                else:
-                    parent[u] = v
-                total += ws[i]
-                rem -= 1
-                if rem == 0:
-                    break
+                    if pu == pv:
+                        continue
+                    while pu != u:
+                        gp = parent[pu]
+                        parent[u] = gp
+                        u = gp
+                        pu = parent[u]
+                    while pv != v:
+                        gp = parent[pv]
+                        parent[v] = gp
+                        v = gp
+                        pv = parent[v]
+                    if u == v:
+                        continue
+                    if u < v:
+                        parent[v] = u
+                    else:
+                        parent[u] = v
+                    total += ws[i]
+                    rem -= 1
+                    if rem == 0:
+                        break
 
             ans = f"{total}\n" if rem == 0 else "-1\n"
 
